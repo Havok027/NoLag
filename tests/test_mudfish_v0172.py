@@ -115,24 +115,12 @@ class DownloadUrlTests(unittest.TestCase):
 
 
 class NoSilentUpdateTests(unittest.TestCase):
-    def test_boot_only_checks_never_installs(self):
-        mgr = make(tempfile.mkdtemp())
-        mgr.installed = lambda: ("6.6.4", "/x")
-        calls = []
-
-        async def fake_check(force=False):
-            calls.append("check")
-            return {"ok": True}
-
-        async def boom(*a, **k):
-            raise AssertionError("não deve instalar sozinho")
-
-        mgr.check_update = fake_check
-        mgr.update_core = boom
-        mgr.install = boom
-        run(mgr._check_update_boot())
-        self.assertEqual(calls, ["check"])
-        self.assertFalse(hasattr(mgr, "_auto_update"))
+    def test_boot_never_checks_or_installs(self):
+        # v0.18.0: o boot não consulta nem baixa nada; o Mudfish avisa e o usuário instala o .sh
+        self.assertFalse(hasattr(mudfish_mgr.MudfishManager, "_check_update_boot"))
+        self.assertFalse(hasattr(mudfish_mgr.MudfishManager, "_auto_update"))
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "mudfish_mgr.py"), encoding="utf-8").read()
+        self.assertNotIn("_check_update_boot", src)
 
 
 if __name__ == "__main__":

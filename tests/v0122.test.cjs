@@ -32,16 +32,15 @@ test("v0.12.1: perfis de jogos sem rótulo longo ao lado de botão (sem sobrepos
   assert.ok(conf.includes("overflowWrap") && conf.includes('layout="below"'));
 });
 
-test("v0.12.2: aviso e botão de atualização do núcleo, nos 3 idiomas", () => {
+test("v0.12.2 (revisto na v0.18.0): textos de atualização que ficaram existem nos 3 idiomas e são usados; a consulta saiu", () => {
   const i18n = read("i18n.tsx");
   const tab = read("MudfishTab.tsx");
-  const dash = read("DashControls.tsx");
-  for (const key of ["mfUpdateTitle", "mfUpdateAvail", "mfUpdateBtn", "mfUpdateOk", "mfErrUpdateCheck"]) {
+  for (const key of ["mfUpdateTitle", "mfUpdateOk"]) {
     assert.strictEqual((i18n.match(new RegExp("^\\s+" + key + ': "', "gm")) || []).length, 3, key);
-    assert.ok(tab.includes("t." + key) || dash.includes("t." + key), "não usado: " + key);
+    assert.ok(tab.includes("t." + key), "não usado: " + key);
   }
-  assert.ok(tab.includes("mudfishUpdate()") && tab.includes("mudfishCheckUpdate()"));
-  assert.ok(dash.includes("status?.update?.available"));
+  for (const key of ["mfUpdateAvail", "mfUpdateBtn", "mfErrUpdateCheck"]) assert.ok(!i18n.includes(key + ":"), key);
+  assert.ok(!tab.includes("mudfishCheckUpdate") && !tab.includes("mudfishUpdate("));
   const api = read("api.ts");
-  assert.ok(api.includes("mudfish_check_update") && api.includes("mudfish_update"));
+  assert.ok(!api.includes("mudfish_check_update") && !api.includes('"mudfish_update"'));
 });

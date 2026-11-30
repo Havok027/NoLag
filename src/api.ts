@@ -192,8 +192,8 @@ export interface MudfishLive {
   tunnel_source?: "icmp" | "api" | "";
   rtt?: MudfishRtt;
 }
-export const mudfishCheckUpdate = callable<[force?: boolean], MudfishResult & { update?: MudfishUpdate }>("mudfish_check_update");
-export const mudfishUpdate = callable<[], MudfishResult & { updated?: boolean; version?: string }>("mudfish_update");
+export const mudfishInstallFile = callable<[path: string], MudfishResult & { updated?: boolean; version?: string }>("mudfish_install_file");
+export const mudfishDownloadDir = callable<[], { ok: boolean; error: string; dir: string; detail?: string }>("mudfish_download_dir");
 export const mudfishGetLive = callable<[], MudfishLive>("mudfish_get_live");
 export const mudfishResetSession = callable<[], MudfishResult & { logged_out?: boolean }>("mudfish_reset_session");
 export const mudfishConfirmLogin = callable<[done: boolean], MudfishResult>("mudfish_confirm_login");

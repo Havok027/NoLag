@@ -70,9 +70,9 @@ class DynamicUrlTests(unittest.TestCase):
             self.assertEqual(mgr._fetch_latest_strict(), "")
             self.assertEqual(mgr._fetch_latest(), "6.6.4")
 
-    def test_fresh_install_downloads_latest_then_fallback(self):
+    def test_fresh_install_downloads_only_the_base_version(self):
         mgr = make(tempfile.mkdtemp())
-        mgr._fetch_latest = lambda: "7.0.0"
+        mgr._fetch_latest = lambda: "7.0.0"  # v0.18.0: ignorado, a instalação nova é sempre a base
         mgr._ensure_mount = lambda: _ok()
         tried = []
 
@@ -82,7 +82,7 @@ class DynamicUrlTests(unittest.TestCase):
 
         mgr._fetch_installer = fetch
         r = run(mgr.install())
-        self.assertEqual(tried, ["7.0.0", "6.6.4"])
+        self.assertEqual(tried, [mudfish_mgr.BASE_VERSION])
         self.assertEqual(r["error"], "download_failed")
 
     def test_download_requests_the_resolved_url(self):
@@ -200,7 +200,7 @@ class UninstallTests(unittest.TestCase):
 
         self.mgr._fetch_installer = fetch
         self.assertEqual(run(self.mgr.install())["error"], "download_failed")
-        self.assertEqual(tried, ["6.6.4"])
+        self.assertEqual(tried, [mudfish_mgr.BASE_VERSION])
 
     def test_main_exposes_uninstall(self):
         with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "main.py"), encoding="utf-8") as f:

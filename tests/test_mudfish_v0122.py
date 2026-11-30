@@ -164,10 +164,12 @@ class ProbeV4Tests(unittest.TestCase):
 class RouterTests(unittest.TestCase):
     def test_new_rpcs_exist(self):
         p = main.Plugin()
+        # v0.18.0: a verificação/atualização automática saiu; entrou a instalação do .sh escolhido
         for name in ("mudfish_check_update", "mudfish_update"):
-            self.assertTrue(callable(getattr(p, name)), name)
+            self.assertFalse(hasattr(p, name), name)
+        self.assertTrue(callable(p.mudfish_install_file))
         p.mudfish = None
-        self.assertEqual(run(p.mudfish_update())["error"], "mudfish_unavailable")
+        self.assertEqual(run(p.mudfish_install_file("/x/mudfish-6.7.1-linux-x86_64.sh"))["error"], "mudfish_unavailable")
 
 
 if __name__ == "__main__":

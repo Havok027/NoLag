@@ -17,11 +17,11 @@ import {
   mudfishGetLogs,
   mudfishGetRoute,
   mudfishGetStatus,
-  mudfishCheckUpdate,
+  mudfishDownloadDir,
   mudfishInstall,
+  mudfishInstallFile,
   mudfishPanelLaunchSpec,
   mudfishSavePanelShortcut,
-  mudfishUpdate,
   mudfishUninstall,
   mudfishSetEnabled,
   mudfishSetPingTarget,
@@ -29,6 +29,7 @@ import {
 import { FaCheck, FaCog, FaFileAlt, FaPercent, FaWaveSquare } from "react-icons/fa";
 import { bestConnection, fromHistory } from "./bestConn";
 import { launchPanelShortcut } from "./panelShortcut";
+import { baseName, pickMudfishInstaller } from "./installFile";
 import { HistData, historyGet } from "./historyApi";
 import { HistoryExpandButton } from "./HistoryView";
 import { Box, Card, ChartLine, Collapsible, Help, LineChart, MiniCard, MiniRow, PanelButton, Ring, TipButton } from "./components";
@@ -70,8 +71,10 @@ export function mudfishError(t: Texts, code: string): string {
       return t.mfErrPortClosed;
     case "uninstall_failed":
       return t.mfErrUninstall;
-    case "update_check_failed":
-      return t.mfErrUpdateCheck;
+    case "bad_file":
+      return t.mfErrBadFile;
+    case "older_version":
+      return t.mfErrOlder;
     default:
       return t.mfErrGeneric;
   }
@@ -132,12 +135,6 @@ export function useMudfish(t: Texts) {
         setLoadError(`mudfish_available: ${String(e).slice(0, 160)}`);
       });
     refresh();
-    // Confere a versão nova do núcleo (o backend guarda o resultado por 6 h; só informa, não instala).
-    mudfishCheckUpdate()
-      .then(() => refresh())
-      .catch(() => {
-        /* sem rede ou sem módulo: o aviso simplesmente não aparece */
-      });
     const id = setInterval(refresh, POLL_MS);
     return () => {
       alive.current = false;
@@ -178,16 +175,16 @@ export async function toggleMudfish(run: (job: () => Promise<MudfishResult>, okT
   if (ok && enable) await openMudfishWeb();
 }
 
-/** v0.17.2: pergunta antes de atualizar o núcleo do Mudfish; o backend só é chamado no OK. */
-export function askMudfishUpdate(run: (job: () => Promise<MudfishResult>, okText?: string) => Promise<boolean>, t: Texts, latest: string, installed: string) {
+/** v0.18.0: pergunta antes de instalar o .sh escolhido; o backend só é chamado no OK. */
+export function askInstallFile(run: (job: () => Promise<MudfishResult>, okText?: string) => Promise<boolean>, t: Texts, path: string) {
   showModal(
     <ConfirmModal
       strTitle={t.mfUpdateTitle}
-      strDescription={t.mfUpdateConfirm.replace("{v}", latest).replace("{c}", installed)}
-      strOKButtonText={t.mfUpdateConfirmOk}
+      strDescription={t.mfFileConfirm.replace("{f}", baseName(path))}
+      strOKButtonText={t.mfFileConfirmOk}
       strCancelButtonText={t.mfCancel}
       onOK={() => {
-        run(() => mudfishUpdate(), t.mfUpdateOk);
+        run(() => mudfishInstallFile(path), t.mfUpdateOk);
       }}
     />
   );
@@ -551,7 +548,6 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
   const [target, setTarget] = useState("");
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const [tipOpen, setTipOpen] = useState(false);
-  const [checking, setChecking] = useState(false);
   const [logs, setLogs] = useState<{ service: string; install: string } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const filled = useRef(false);
@@ -592,7 +588,6 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
     [t.mfStepLogin, status?.login_done ? t.mfAccConnected : t.mfAccWaiting],
     [t.mfStepActivate, done(!!status?.running)],
   ];
-  if (installed && status?.update?.latest) rows.splice(1, 0, [t.mfLatestRow, status.update.latest]);
   if (status?.running) {
     rows.push([t.mfApiRow, status.api_ok ? t.mfApiOk : t.mfApiDown]);
     const r = status.rtt;
@@ -624,31 +619,29 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
       .then((r) => setLogs({ service: r?.service ?? "", install: r?.install ?? "" }))
       .catch(() => setLogs({ service: "", install: "" }));
 
-  // v0.17.3: verificação manual (ignora o cache de 6 h). Mostra o resultado num aviso; se houver versão nova, o botão de atualizar aparece.
-  const checkNow = async () => {
-    if (checking || busy) return;
-    setChecking(true);
-    let body = t.mfErrUpdateCheck;
+  // v0.18.0: escolhe o .sh baixado do painel do Mudfish (seletor do Decky, na pasta Downloads) e pede confirmação.
+  const pickInstaller = async () => {
+    let start = "/home/deck";
     try {
-      const r = await mudfishCheckUpdate(true);
-      if (r?.ok) {
-        const u = r.update;
-        body = u?.available
-          ? t.mfUpdateAvail.replace("{v}", u.latest).replace("{c}", u.installed)
-          : t.mfUpToDate.replace("{c}", u?.installed || "");
-      } else {
-        body = mudfishErrorFull(t, r?.error || "update_check_failed", r?.detail);
+      const d = await mudfishDownloadDir();
+      if (d?.dir) start = d.dir;
+    } catch {
+      /* usa a pasta padrão */
+    }
+    let path = "";
+    try {
+      path = await pickMudfishInstaller(start);
+    } catch (e) {
+      if (e instanceof TypeError || e instanceof ReferenceError) {
+        try {
+          toaster.toast({ title: t.mfUpdateTitle, body: t.mfErrFilePicker, duration: 6000 });
+        } catch {
+          /* sem aviso na tela */
+        }
       }
-    } catch {
-      /* mantém o texto de falha */
+      return; // cancelar o seletor também cai aqui
     }
-    try {
-      toaster.toast({ title: t.mfUpdateTitle, body, duration: 6000 });
-    } catch {
-      /* sem aviso na tela */
-    }
-    await refresh();
-    setChecking(false);
+    if (path) askInstallFile(run, t, path);
   };
 
   const askUninstall = () =>
@@ -734,26 +727,19 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
       {/* 4. Cuidados com os créditos */}
       <MfWarning t={t} helpOn={helpOn} />
 
-      {/* 5. Atualização do núcleo */}
-      {status?.update?.available && (
+      {/* 5. Atualização pelo instalador .sh baixado do painel do Mudfish */}
+      {installed && (
         <>
-          <div style={WARN_BOX}>
-            <div style={{ fontWeight: 700, marginBottom: 6 }}>{t.mfUpdateTitle}</div>
-            <div>{t.mfUpdateAvail.replace("{v}", status.update.latest).replace("{c}", status.update.installed)}</div>
-          </div>
+          <Box style={{ padding: "8px 10px", marginBottom: 8 }}>
+            <div style={{ fontWeight: 700, marginBottom: 4 }}>{t.mfFileTitle}</div>
+            <div style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-line", opacity: 0.85 }}>{t.mfFileGuide}</div>
+          </Box>
           <PanelSectionRow>
-            <ButtonItem layout="below" disabled={busy || working} onClick={() => askMudfishUpdate(run, t, status.update.latest, status.update.installed)}>
-              {t.mfUpdateBtn.replace("{v}", status.update.latest)}
+            <ButtonItem layout="below" disabled={busy || working} onClick={pickInstaller}>
+              {t.mfFileBtn}
             </ButtonItem>
           </PanelSectionRow>
         </>
-      )}
-      {installed && (
-        <PanelSectionRow>
-          <ButtonItem layout="below" disabled={busy || working || checking} onClick={checkNow}>
-            {checking ? t.mfChecking : t.mfCheckBtn}
-          </ButtonItem>
-        </PanelSectionRow>
       )}
 
       {/* 6. Desinstalar (com confirmação) */}

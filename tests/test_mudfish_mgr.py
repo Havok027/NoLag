@@ -451,9 +451,8 @@ class ManagerTests(unittest.TestCase):
 
         mgr = make(self.tmp, runner)
         os.makedirs(os.path.join(mgr.store, "5.10.0", "bin"))
-        mgr._fetch_latest = lambda: "5.12.0"
         mgr._download = lambda v, dest: open(dest, "w").write("#!/bin/sh\n")
-        r = run(mgr.install())
+        r = run(mgr.install(version="5.12.0"))  # v0.18.0: sem versão pedida a instalação é a base fixa; aqui pedimos uma
         self.assertTrue(r["ok"], r)
         self.assertEqual(mgr.installed()[0], "5.12.0")
         self.assertFalse(os.path.exists(os.path.join(mgr.store, "5.10.0")))  # versão antiga removida
@@ -479,7 +478,6 @@ class ManagerTests(unittest.TestCase):
             return 0, ""
 
         mgr = make(self.tmp, runner)
-        mgr._fetch_latest = lambda: "5.12.0"
 
         def boom(version, dest):
             raise ValueError("HTTP 404 Not Found (https://mudfish.net/releases/x.sh)")
@@ -489,8 +487,8 @@ class ManagerTests(unittest.TestCase):
         self.assertEqual(r["error"], "download_failed")
         self.assertIn("HTTP 404", r["detail"])
         self.assertIn("curl código 22", r["detail"])
-        self.assertIn("v5.12.0", r["detail"])
-        self.assertIn("v" + mudfish_mgr.FALLBACK_VERSION, r["detail"])  # tentou também a versão de reserva
+        self.assertIn("v" + mudfish_mgr.BASE_VERSION, r["detail"])  # v0.18.0: só a base fixa, sem versão de reserva
+        self.assertNotIn("v" + mudfish_mgr.FALLBACK_VERSION, r["detail"])
         st = run(mgr.get_status())
         self.assertEqual((st["phase"], st["error"]), ("error", "download_failed"))
         self.assertEqual(st["detail"], r["detail"])

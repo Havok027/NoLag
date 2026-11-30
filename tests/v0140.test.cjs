@@ -30,15 +30,15 @@ test("v0.14.0: botão Desinstalar Mudfish pede confirmação antes de chamar o b
   assert.ok(read("api.ts").includes('"mudfish_uninstall"'));
 });
 
-test("v0.14.0: versão mais recente aparece na aba Mudfish", () => {
+test("v0.14.0 (revisto na v0.18.0): a linha de versão mais recente saiu da aba Mudfish", () => {
   const m = read("MudfishTab.tsx");
-  assert.ok(m.includes("t.mfLatestRow") && m.includes("status.update.latest"));
+  assert.ok(!m.includes("mfLatestRow"));
 });
 
 test("v0.14.0: textos novos nos 3 idiomas e usados", () => {
   const i18n = read("i18n.tsx");
   const tab = read("MudfishTab.tsx");
-  for (const k of ["mfLatestRow", "mfUninstall", "mfUninstallDesc", "mfUninstallTitle", "mfUninstallConfirm", "mfUninstallOk", "mfCancel", "mfUninstalled", "mfErrUninstall", "hMfUninstall"]) {
+  for (const k of ["mfUninstall", "mfUninstallDesc", "mfUninstallTitle", "mfUninstallConfirm", "mfUninstallOk", "mfCancel", "mfUninstalled", "mfErrUninstall", "hMfUninstall"]) {
     assert.strictEqual(keysOf(i18n, k).length, 3, k);
     assert.ok(tab.includes("t." + k), "não usado: " + k);
   }

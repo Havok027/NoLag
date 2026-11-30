@@ -129,7 +129,6 @@ export interface Texts {
   mfErrGeneric: string;
   onlyGameBadge: string;
   mfUpdateTitle: string;
-  mfLatestRow: string;
   mfUninstall: string;
   mfUninstallDesc: string;
   mfUninstallTitle: string;
@@ -139,15 +138,15 @@ export interface Texts {
   mfUninstalled: string;
   mfErrUninstall: string;
   hMfUninstall: string;
-  mfUpdateAvail: string;
-  mfUpdateBtn: string;
   mfUpdateOk: string;
-  mfUpdateConfirm: string;
-  mfUpdateConfirmOk: string;
-  mfCheckBtn: string;
-  mfChecking: string;
-  mfUpToDate: string;
-  mfErrUpdateCheck: string;
+  mfFileTitle: string;
+  mfFileGuide: string;
+  mfFileBtn: string;
+  mfFileConfirm: string;
+  mfFileConfirmOk: string;
+  mfErrFilePicker: string;
+  mfErrBadFile: string;
+  mfErrOlder: string;
   mfRttRow: string;
   mfRttReady: string;
   mfRttPending: string;
@@ -353,8 +352,8 @@ export const TEXTS: Record<Lang, Texts> = {
     mfPortOpen: "Aberta",
     mfPortClosed: "Fechada",
     mfInstall: "Instalar Mudfish",
-    mfUpdate: "Atualizar Mudfish",
-    mfInstallDesc: "Baixa o instalador oficial e guarda em pasta persistente",
+    mfUpdate: "Reinstalar Mudfish (base 5.11.0)",
+    mfInstallDesc: "Baixa o instalador da base 5.11.0 e guarda em pasta persistente. Reinstalar substitui uma versão mais nova instalada pelo .sh",
     mfInstalling: "Instalando, pode levar um minuto…",
     mfInstallOk: "Mudfish instalado",
     mfToggle: "Mudfish ligado",
@@ -393,16 +392,15 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstallTitle: "Desinstalar o Mudfish?",
     mfUninstallDesc: "Apaga o Mudfish deste aparelho. Para uma instalação limpa",
     mfUninstall: "Desinstalar Mudfish",
-    mfLatestRow: "Última versão",
-    mfUpdateAvail: "Nova versão do núcleo disponível: {v} (instalada: {c})",
-    mfUpdateBtn: "Atualizar para {v}",
     mfUpdateOk: "Mudfish atualizado",
-    mfUpdateConfirm: "Quer atualizar o Mudfish de {c} para {v}? O instalador oficial é baixado do site do Mudfish. Se o serviço estiver ligado, ele é desligado durante a atualização e religado no final. Pode levar alguns minutos.",
-    mfUpdateConfirmOk: "Atualizar",
-    mfCheckBtn: "Verificar atualização",
-    mfChecking: "Verificando…",
-    mfUpToDate: "O Mudfish já está na versão mais recente ({c}).",
-    mfErrUpdateCheck: "Não foi possível consultar a versão mais recente",
+    mfFileTitle: "Atualizar pelo instalador (.sh)",
+    mfFileGuide: "Quando o painel do Mudfish avisar que há versão nova:\n1. No painel do Mudfish, baixe o instalador Linux (.sh) pelo link do aviso.\n2. Volte aqui e toque em \"Instalar atualização\".\n3. Escolha o arquivo mudfish-X.Y.Z-linux-x86_64.sh (normalmente na pasta Downloads) e confirme.\nO plugin dá permissão de execução ao arquivo e roda o instalador.",
+    mfFileBtn: "Instalar atualização (.sh)",
+    mfFileConfirm: "Instalar o arquivo {f}? Se o serviço estiver ligado, ele é desligado durante a instalação e religado no final. O arquivo baixado não é apagado.",
+    mfFileConfirmOk: "Instalar",
+    mfErrFilePicker: "Não foi possível abrir o seletor de arquivos",
+    mfErrBadFile: "Arquivo inválido: escolha o mudfish-X.Y.Z-linux-x86_64.sh",
+    mfErrOlder: "O arquivo é de uma versão mais antiga que a instalada",
     btnMfOn: "Mudfish ATIVO · toque para desligar",
     btnMfOff: "Ligar Mudfish",
     btnMfSetup: "Mudfish: conclua a instalação na aba Mudfish",
@@ -602,8 +600,8 @@ export const TEXTS: Record<Lang, Texts> = {
     mfPortOpen: "Open",
     mfPortClosed: "Closed",
     mfInstall: "Install Mudfish",
-    mfUpdate: "Update Mudfish",
-    mfInstallDesc: "Downloads the official installer and keeps it in a persistent folder",
+    mfUpdate: "Reinstall Mudfish (base 5.11.0)",
+    mfInstallDesc: "Downloads the base 5.11.0 installer and keeps it in a persistent folder. Reinstalling replaces a newer version installed from the .sh",
     mfInstalling: "Installing, this can take a minute…",
     mfInstallOk: "Mudfish installed",
     mfToggle: "Mudfish on",
@@ -642,16 +640,15 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstallTitle: "Uninstall Mudfish?",
     mfUninstallDesc: "Removes Mudfish from this device. For a clean install",
     mfUninstall: "Uninstall Mudfish",
-    mfLatestRow: "Latest version",
-    mfUpdateAvail: "New core version available: {v} (installed: {c})",
-    mfUpdateBtn: "Update to {v}",
     mfUpdateOk: "Mudfish updated",
-    mfUpdateConfirm: "Update Mudfish from {c} to {v}? The official installer is downloaded from the Mudfish website. If the service is on, it is turned off during the update and turned back on at the end. It may take a few minutes.",
-    mfUpdateConfirmOk: "Update",
-    mfCheckBtn: "Check for updates",
-    mfChecking: "Checking…",
-    mfUpToDate: "Mudfish is up to date ({c}).",
-    mfErrUpdateCheck: "Could not check the latest version",
+    mfFileTitle: "Update from the installer (.sh)",
+    mfFileGuide: "When the Mudfish panel says a new version is available:\n1. In the Mudfish panel, download the Linux installer (.sh) from the notice link.\n2. Come back here and tap \"Install update\".\n3. Pick the file mudfish-X.Y.Z-linux-x86_64.sh (usually in the Downloads folder) and confirm.\nThe plugin makes the file executable and runs the installer.",
+    mfFileBtn: "Install update (.sh)",
+    mfFileConfirm: "Install the file {f}? If the service is on, it is turned off during the installation and turned back on at the end. The downloaded file is not deleted.",
+    mfFileConfirmOk: "Install",
+    mfErrFilePicker: "Could not open the file picker",
+    mfErrBadFile: "Invalid file: pick mudfish-X.Y.Z-linux-x86_64.sh",
+    mfErrOlder: "The file is from an older version than the installed one",
     btnMfOn: "Mudfish ON · tap to turn off",
     btnMfOff: "Turn on Mudfish",
     btnMfSetup: "Mudfish: finish setup in the Mudfish tab",
@@ -851,8 +848,8 @@ export const TEXTS: Record<Lang, Texts> = {
     mfPortOpen: "Abierto",
     mfPortClosed: "Cerrado",
     mfInstall: "Instalar Mudfish",
-    mfUpdate: "Actualizar Mudfish",
-    mfInstallDesc: "Descarga el instalador oficial y lo guarda en una carpeta persistente",
+    mfUpdate: "Reinstalar Mudfish (base 5.11.0)",
+    mfInstallDesc: "Descarga el instalador de la base 5.11.0 y lo guarda en una carpeta persistente. Reinstalar sustituye una versión más nueva instalada con el .sh",
     mfInstalling: "Instalando, puede tardar un minuto…",
     mfInstallOk: "Mudfish instalado",
     mfToggle: "Mudfish activado",
@@ -891,16 +888,15 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstallTitle: "¿Desinstalar Mudfish?",
     mfUninstallDesc: "Borra Mudfish de este dispositivo. Para una instalación limpia",
     mfUninstall: "Desinstalar Mudfish",
-    mfLatestRow: "Última versión",
-    mfUpdateAvail: "Nueva versión del núcleo disponible: {v} (instalada: {c})",
-    mfUpdateBtn: "Actualizar a {v}",
     mfUpdateOk: "Mudfish actualizado",
-    mfUpdateConfirm: "¿Actualizar Mudfish de {c} a {v}? El instalador oficial se descarga del sitio de Mudfish. Si el servicio está encendido, se apaga durante la actualización y se vuelve a encender al final. Puede tardar unos minutos.",
-    mfUpdateConfirmOk: "Actualizar",
-    mfCheckBtn: "Buscar actualizaciones",
-    mfChecking: "Verificando…",
-    mfUpToDate: "Mudfish está en la última versión ({c}).",
-    mfErrUpdateCheck: "No se pudo consultar la versión más reciente",
+    mfFileTitle: "Actualizar con el instalador (.sh)",
+    mfFileGuide: "Cuando el panel de Mudfish avise que hay una versión nueva:\n1. En el panel de Mudfish, descarga el instalador de Linux (.sh) desde el enlace del aviso.\n2. Vuelve aquí y toca \"Instalar actualización\".\n3. Elige el archivo mudfish-X.Y.Z-linux-x86_64.sh (normalmente en la carpeta Descargas) y confirma.\nEl plugin da permiso de ejecución al archivo y ejecuta el instalador.",
+    mfFileBtn: "Instalar actualización (.sh)",
+    mfFileConfirm: "¿Instalar el archivo {f}? Si el servicio está encendido, se apaga durante la instalación y se vuelve a encender al final. El archivo descargado no se borra.",
+    mfFileConfirmOk: "Instalar",
+    mfErrFilePicker: "No se pudo abrir el selector de archivos",
+    mfErrBadFile: "Archivo no válido: elige mudfish-X.Y.Z-linux-x86_64.sh",
+    mfErrOlder: "El archivo es de una versión anterior a la instalada",
     btnMfOn: "Mudfish ACTIVO · toca para apagar",
     btnMfOff: "Activar Mudfish",
     btnMfSetup: "Mudfish: termina la instalación en la pestaña Mudfish",
