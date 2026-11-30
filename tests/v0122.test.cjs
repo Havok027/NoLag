@@ -29,7 +29,7 @@ test("v0.12.1: perfis de jogos sem rótulo longo ao lado de botão (sem sobrepos
   const conf = read("ConfTab.tsx");
   assert.ok(!/layout="inline"\s+label=\{g\.name\}/.test(conf));
   assert.ok(!/label=\{p\.current\.name/.test(conf));
-  assert.ok(conf.includes("overflowWrap") && conf.includes('layout="below"'));
+  assert.ok(conf.includes("overflowWrap") && conf.includes("<PanelButton"));  // v0.18.1: botões no padrão PanelButton
 });
 
 test("v0.12.2 (revisto na v0.18.0): textos de atualização que ficaram existem nos 3 idiomas e são usados; a consulta saiu", () => {

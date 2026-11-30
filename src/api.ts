@@ -193,7 +193,13 @@ export interface MudfishLive {
   rtt?: MudfishRtt;
 }
 export const mudfishInstallFile = callable<[path: string], MudfishResult & { updated?: boolean; version?: string }>("mudfish_install_file");
-export const mudfishDownloadDir = callable<[], { ok: boolean; error: string; dir: string; detail?: string }>("mudfish_download_dir");
+export interface InstallerFile {
+  path: string;
+  name: string;
+  version: string;
+  mb: number;
+}
+export const mudfishListInstallers = callable<[], { ok: boolean; error: string; files: InstallerFile[]; detail?: string }>("mudfish_list_installers");
 export const mudfishGetLive = callable<[], MudfishLive>("mudfish_get_live");
 export const mudfishResetSession = callable<[], MudfishResult & { logged_out?: boolean }>("mudfish_reset_session");
 export const mudfishConfirmLogin = callable<[done: boolean], MudfishResult>("mudfish_confirm_login");

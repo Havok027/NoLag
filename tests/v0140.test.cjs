@@ -26,7 +26,7 @@ test("v0.14.0: botão Desinstalar Mudfish pede confirmação antes de chamar o b
   const calls = m.split("mudfishUninstall()").length - 1;
   assert.strictEqual(calls, 1);
   assert.ok(m.indexOf("mudfishUninstall()") > m.indexOf("onOK"));
-  assert.ok(m.includes("onClick={askUninstall}") && m.includes('case "uninstall_failed"'));
+  assert.ok(m.includes("onPress={askUninstall}") && m.includes('case "uninstall_failed"'));
   assert.ok(read("api.ts").includes('"mudfish_uninstall"'));
 });
 

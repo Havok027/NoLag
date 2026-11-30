@@ -129,13 +129,53 @@ class InstallLocalTests(Base):
         self.assertTrue(os.path.isfile(src))
 
 
-class OtherTests(Base):
-    def test_download_dir_prefers_downloads_then_home(self):
+class FindInstallersTests(Base):
+    def _home(self):
         home = tempfile.mkdtemp()
+        os.makedirs(os.path.join(home, "Downloads"))
+        return home
+
+    def test_finds_installers_newest_version_first_in_known_folders(self):
+        home = self._home()
+        installer(os.path.join(home, "Downloads"), "mudfish-6.7.1-linux-x86_64.sh")
+        installer(os.path.join(home, "Downloads"), "mudfish-6.6.4-linux-x86_64.sh")
+        installer(home, "mudfish-5.11.0-linux-x86_64.sh")
+        found = mudfish_mgr.find_installers(home)
+        self.assertEqual([f["version"] for f in found], ["6.7.1", "6.6.4", "5.11.0"])
+        self.assertTrue(all(os.path.isabs(f["path"]) and f["mb"] > 0 for f in found))
+
+    def test_ignores_partial_wrong_name_and_directories(self):
+        home = self._home()
+        d = os.path.join(home, "Downloads")
+        installer(d, "mudfish-6.7.1-linux-x86_64.sh", data=b"#!/bin/sh\n")  # pequeno: download incompleto
+        installer(d, "mudfish-6.7.1-linux-x86_64.sh.crdownload")
+        installer(d, "mudfish-6.7.1-win.exe")
+        os.makedirs(os.path.join(d, "mudfish-6.8.0-linux-x86_64.sh"))
+        self.assertEqual(mudfish_mgr.find_installers(home), [])
+
+    def test_missing_folders_are_fine_and_flatpak_downloads_are_searched(self):
+        home = tempfile.mkdtemp()
+        self.assertEqual(mudfish_mgr.find_installers(home), [])
+        fp = os.path.join(home, ".var", "app", "org.mozilla.firefox", "Downloads")
+        os.makedirs(fp)
+        installer(fp, "mudfish-6.7.1-linux-x86_64.sh")
+        self.assertEqual(len(mudfish_mgr.find_installers(home)), 1)
+
+    def test_same_file_through_two_paths_is_listed_once_and_limit_applies(self):
+        home = self._home()
+        d = os.path.join(home, "Downloads")
+        src = installer(d, "mudfish-6.7.1-linux-x86_64.sh")
+        os.symlink(src, os.path.join(home, "mudfish-6.7.1-linux-x86_64.sh"))
+        self.assertEqual(len(mudfish_mgr.find_installers(home)), 1)
+        for i in range(12):
+            installer(d, "mudfish-7.%d.0-linux-x86_64.sh" % i)
+        self.assertEqual(len(mudfish_mgr.find_installers(home, limit=10)), 10)
+
+    def test_manager_lists_with_its_home(self):
+        home = self._home()
+        installer(os.path.join(home, "Downloads"))
         with mock.patch.object(mudfish_mgr, "_home", lambda: home):
-            self.assertEqual(self.mgr.download_dir(), home)
-            os.makedirs(os.path.join(home, "Downloads"))
-            self.assertEqual(self.mgr.download_dir(), os.path.join(home, "Downloads"))
+            self.assertEqual([f["name"] for f in self.mgr.list_installers()], ["mudfish-6.7.1-linux-x86_64.sh"])
 
 
 if __name__ == "__main__":

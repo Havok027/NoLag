@@ -1,8 +1,8 @@
 import { Focusable, PanelSectionRow } from "@decky/ui";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { wifiReset, wifiOptimizeSafe } from "./api";
-import { Card, Help, PanelButton } from "./components";
+import { Card, FOCUS_BORDER, FOCUS_GLOW, Help, PanelButton } from "./components";
 import type { Texts } from "./i18n";
 import { openMudfishWeb, toggleMudfish, useMudfish } from "./MudfishTab";
 import { activeCount, useWifi } from "./WifiTab";
@@ -25,6 +25,7 @@ export function ActionButton(props: { label: string; active: boolean; disabled?:
   const tap = useTap(() => {
     if (!props.disabled) props.onPress();
   });
+  const [focused, setFocused] = useState(false);
   const style: CSSProperties = {
     display: "flex",
     alignItems: "center",
@@ -39,12 +40,21 @@ export function ActionButton(props: { label: string; active: boolean; disabled?:
     opacity: props.disabled ? 0.5 : 1,
     color: props.active ? "#eafff3" : "inherit",
     background: props.active ? "rgba(31, 143, 85, 0.85)" : "rgba(255,255,255,0.10)",
-    border: props.active ? "2px solid #3ddc84" : "1px solid rgba(255,255,255,0.25)",
+    border: focused ? FOCUS_BORDER : props.active ? "2px solid #3ddc84" : "1px solid rgba(255,255,255,0.25)",
+    boxShadow: focused ? FOCUS_GLOW : "none",
     margin: "4px 0 10px",
   };
   return (
     <PanelSectionRow>
-      <Focusable onActivate={tap} onClick={tap} style={style} role="button" aria-pressed={props.active}>
+      <Focusable
+        onActivate={tap}
+        onClick={tap}
+        onGamepadFocus={() => setFocused(true)}
+        onGamepadBlur={() => setFocused(false)}
+        style={style}
+        role="button"
+        aria-pressed={props.active}
+      >
         <span
           style={{
             width: 10,

@@ -1,5 +1,5 @@
 import { toaster } from "@decky/api";
-import { ButtonItem, DropdownItem, PanelSectionRow, ToggleField } from "@decky/ui";
+import { DropdownItem, PanelSectionRow, ToggleField } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import {
   WifiOptimizeResult,
@@ -20,8 +20,8 @@ import {
   wifiSetStreaming,
   wifiSetWatchdog,
 } from "./api";
-import { FaBolt, FaGamepad, FaSlidersH, FaWifi } from "react-icons/fa";
-import { Box, Card, Collapsible, Help } from "./components";
+import { FaBolt, FaGamepad, FaMagic, FaSlidersH, FaUndo, FaWifi } from "react-icons/fa";
+import { Box, Card, Collapsible, Help, PanelButton } from "./components";
 import type { Texts } from "./i18n";
 
 const DASH = "—";
@@ -212,14 +212,10 @@ export function WifiTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
         summary={t.sumCollapsed}
         collapsed={isCollapsed("wifiActions")} onToggle={(v) => toggleSection("wifiActions", v)}>
         <PanelSectionRow>
-          <ButtonItem layout="below" disabled={busy || !status} onClick={() => run(() => wifiOptimizeSafe(), applied(t))}>
-            {t.wifiOptimizeAll}
-          </ButtonItem>
+          <PanelButton icon={<FaMagic size={14} />} label={t.wifiOptimizeAll} disabled={busy || !status} onPress={() => run(() => wifiOptimizeSafe(), applied(t))} />
         </PanelSectionRow>
         <PanelSectionRow>
-          <ButtonItem layout="below" disabled={busy || !status} onClick={() => run(() => wifiReset(), () => t.wifiRestored)}>
-            {t.wifiRestore}
-          </ButtonItem>
+          <PanelButton icon={<FaUndo size={14} />} label={t.wifiRestore} disabled={busy || !status} onPress={() => run(() => wifiReset(), () => t.wifiRestored)} />
         </PanelSectionRow>
         <Help show={helpOn} text={t.hWifiActions} />
       </Collapsible>

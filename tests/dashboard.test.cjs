@@ -93,7 +93,9 @@ test("v0.11.3: acordeões com ícone, resumo e seta; containers unificados; drop
     const s = src(f);
     const n = (s.match(/<Collapsible/g) || []).length;
     assert.strictEqual((s.match(/summary=/g) || []).length, n, f);
-    assert.strictEqual((s.match(/icon=/g) || []).length - (s.match(/<MiniCard/g) || []).length, n, f);
+    // v0.18.1: os PanelButton também levam icon=; só conta o ícone dos acordeões
+    const btnIcons = (s.match(/<PanelButton[^]*?\/>/g) || []).filter((b) => b.includes("icon=")).length;
+    assert.strictEqual((s.match(/icon=/g) || []).length - (s.match(/<MiniCard/g) || []).length - btnIcons, n, f);
   }
   assert.ok(/<Box>\s*<PanelSectionRow>\s*<DropdownItem/.test(src("ConfTab.tsx")));
   assert.strictEqual((src("WifiTab.tsx").match(/<Box>/g) || []).length, 2);

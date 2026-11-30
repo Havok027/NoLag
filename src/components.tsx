@@ -168,8 +168,9 @@ export function Box({ children, style }: { children: ReactNode; style?: CSSPrope
   return <div style={{ ...BOX, padding: "6px 8px", ...style }}>{children}</div>;
 }
 
-const FOCUS_BORDER = "1px solid rgba(124, 140, 255, 0.95)";
-const FOCUS_GLOW = "0 0 0 2px rgba(124, 140, 255, 0.35)";
+const DANGER = "#ff7a7a";
+export const FOCUS_BORDER = "1px solid rgba(124, 140, 255, 0.95)";
+export const FOCUS_GLOW = "0 0 0 2px rgba(124, 140, 255, 0.35)";
 
 /** Seção recolhível. Fechada: ícone e nome à esquerda; resumo e seta à direita. Aberta: controles no mesmo container. */
 export function Collapsible(props: {
@@ -208,7 +209,7 @@ export function Collapsible(props: {
 }
 
 /** Botão de ação no padrão visual do plugin (mesmo container dos cards): ícone e título dentro do botão, descrição discreta abaixo. */
-export function PanelButton(props: { label: string; description?: string; disabled?: boolean; onPress: () => void }) {
+export function PanelButton(props: { label: string; description?: string; disabled?: boolean; onPress: () => void; icon?: ReactNode; danger?: boolean }) {
   const tap = useTap(() => {
     if (!props.disabled) props.onPress();
   });
@@ -237,8 +238,8 @@ export function PanelButton(props: { label: string; description?: string; disabl
           boxShadow: focused ? FOCUS_GLOW : "none",
         }}
       >
-        <span style={{ display: "flex", flexShrink: 0, color: ACCENT }}>
-          <FaExternalLinkAlt size={14} />
+        <span style={{ display: "flex", flexShrink: 0, color: props.danger ? DANGER : ACCENT }}>
+          {props.icon ?? <FaExternalLinkAlt size={14} />}
         </span>
         <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{props.label}</span>
       </Focusable>

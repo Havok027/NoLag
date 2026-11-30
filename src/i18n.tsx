@@ -144,7 +144,9 @@ export interface Texts {
   mfFileBtn: string;
   mfFileConfirm: string;
   mfFileConfirmOk: string;
-  mfErrFilePicker: string;
+  mfFileNone: string;
+  mfFileFound: string;
+  mfFileRescan: string;
   mfErrBadFile: string;
   mfErrOlder: string;
   mfRttRow: string;
@@ -394,11 +396,13 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstall: "Desinstalar Mudfish",
     mfUpdateOk: "Mudfish atualizado",
     mfFileTitle: "Atualizar pelo instalador (.sh)",
-    mfFileGuide: "Quando o painel do Mudfish avisar que há versão nova:\n1. No painel do Mudfish, baixe o instalador Linux (.sh) pelo link do aviso.\n2. Volte aqui e toque em \"Instalar atualização\".\n3. Escolha o arquivo mudfish-X.Y.Z-linux-x86_64.sh (normalmente na pasta Downloads) e confirme.\nO plugin dá permissão de execução ao arquivo e roda o instalador.",
+    mfFileGuide: "Quando o painel do Mudfish avisar que há versão nova:\n1. No painel do Mudfish, baixe o instalador Linux (.sh) pelo link do aviso.\n2. Volte aqui e toque em \"Procurar de novo\".\n3. Escolha o arquivo na lista e toque em \"Instalar atualização (.sh)\".\nO plugin dá permissão de execução ao arquivo e roda o instalador.",
+    mfFileNone: "Nenhum instalador .sh encontrado em Downloads. Baixe o arquivo pelo painel do Mudfish e toque em \"Procurar de novo\".",
+    mfFileFound: "Instaladores encontrados",
+    mfFileRescan: "Procurar de novo",
     mfFileBtn: "Instalar atualização (.sh)",
     mfFileConfirm: "Instalar o arquivo {f}? Se o serviço estiver ligado, ele é desligado durante a instalação e religado no final. O arquivo baixado não é apagado.",
     mfFileConfirmOk: "Instalar",
-    mfErrFilePicker: "Não foi possível abrir o seletor de arquivos",
     mfErrBadFile: "Arquivo inválido: escolha o mudfish-X.Y.Z-linux-x86_64.sh",
     mfErrOlder: "O arquivo é de uma versão mais antiga que a instalada",
     btnMfOn: "Mudfish ATIVO · toque para desligar",
@@ -642,11 +646,13 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstall: "Uninstall Mudfish",
     mfUpdateOk: "Mudfish updated",
     mfFileTitle: "Update from the installer (.sh)",
-    mfFileGuide: "When the Mudfish panel says a new version is available:\n1. In the Mudfish panel, download the Linux installer (.sh) from the notice link.\n2. Come back here and tap \"Install update\".\n3. Pick the file mudfish-X.Y.Z-linux-x86_64.sh (usually in the Downloads folder) and confirm.\nThe plugin makes the file executable and runs the installer.",
+    mfFileGuide: "When the Mudfish panel says a new version is available:\n1. In the Mudfish panel, download the Linux installer (.sh) from the notice link.\n2. Come back here and tap \"Search again\".\n3. Pick the file from the list and tap \"Install update (.sh)\".\nThe plugin makes the file executable and runs the installer.",
+    mfFileNone: "No .sh installer found in Downloads. Download the file from the Mudfish panel and tap \"Search again\".",
+    mfFileFound: "Installers found",
+    mfFileRescan: "Search again",
     mfFileBtn: "Install update (.sh)",
     mfFileConfirm: "Install the file {f}? If the service is on, it is turned off during the installation and turned back on at the end. The downloaded file is not deleted.",
     mfFileConfirmOk: "Install",
-    mfErrFilePicker: "Could not open the file picker",
     mfErrBadFile: "Invalid file: pick mudfish-X.Y.Z-linux-x86_64.sh",
     mfErrOlder: "The file is from an older version than the installed one",
     btnMfOn: "Mudfish ON · tap to turn off",
@@ -890,11 +896,13 @@ export const TEXTS: Record<Lang, Texts> = {
     mfUninstall: "Desinstalar Mudfish",
     mfUpdateOk: "Mudfish actualizado",
     mfFileTitle: "Actualizar con el instalador (.sh)",
-    mfFileGuide: "Cuando el panel de Mudfish avise que hay una versión nueva:\n1. En el panel de Mudfish, descarga el instalador de Linux (.sh) desde el enlace del aviso.\n2. Vuelve aquí y toca \"Instalar actualización\".\n3. Elige el archivo mudfish-X.Y.Z-linux-x86_64.sh (normalmente en la carpeta Descargas) y confirma.\nEl plugin da permiso de ejecución al archivo y ejecuta el instalador.",
+    mfFileGuide: "Cuando el panel de Mudfish avise que hay una versión nueva:\n1. En el panel de Mudfish, descarga el instalador de Linux (.sh) desde el enlace del aviso.\n2. Vuelve aquí y toca \"Buscar de nuevo\".\n3. Elige el archivo de la lista y toca \"Instalar actualización (.sh)\".\nEl plugin da permiso de ejecución al archivo y ejecuta el instalador.",
+    mfFileNone: "No se encontró ningún instalador .sh en Descargas. Descarga el archivo desde el panel de Mudfish y toca \"Buscar de nuevo\".",
+    mfFileFound: "Instaladores encontrados",
+    mfFileRescan: "Buscar de nuevo",
     mfFileBtn: "Instalar actualización (.sh)",
     mfFileConfirm: "¿Instalar el archivo {f}? Si el servicio está encendido, se apaga durante la instalación y se vuelve a encender al final. El archivo descargado no se borra.",
     mfFileConfirmOk: "Instalar",
-    mfErrFilePicker: "No se pudo abrir el selector de archivos",
     mfErrBadFile: "Archivo no válido: elige mudfish-X.Y.Z-linux-x86_64.sh",
     mfErrOlder: "El archivo es de una versión anterior a la instalada",
     btnMfOn: "Mudfish ACTIVO · toca para apagar",

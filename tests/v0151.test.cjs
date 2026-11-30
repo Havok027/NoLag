@@ -20,7 +20,7 @@ test("v0.15.1: Painel e aba Mudfish usam PanelButton, sem ButtonItem e sem rótu
     assert.ok(src.includes("<PanelButton"), f);
     assert.ok(src.includes("openMudfishWeb(status?.webui)"), f);
     assert.ok(src.includes("!status?.port_open"), f);
-    const j = src.indexOf("<PanelButton");
+    const j = src.indexOf("<PanelButton", src.indexOf("label={t.mfOpenWeb}") - 120);  // v0.18.1: há outros PanelButton no arquivo
     const tag = src.slice(j, src.indexOf("/>", j));
     assert.ok(tag.includes("label={t.mfOpenWeb}") && tag.includes("description={t.mfOpenWebDesc}"), f);
     assert.ok(!/<ButtonItem[^>]*mfOpenWeb/s.test(src), f);

@@ -1,8 +1,9 @@
 import { toaster } from "@decky/api";
-import { ButtonItem, ConfirmModal, Navigation, PanelSectionRow, TextField, ToggleField, showModal } from "@decky/ui";
+import { ConfirmModal, DropdownItem, Navigation, PanelSectionRow, TextField, ToggleField, showModal } from "@decky/ui";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import {
+  InstallerFile,
   Metrics,
   MudfishLive,
   MudfishResult,
@@ -17,19 +18,19 @@ import {
   mudfishGetLogs,
   mudfishGetRoute,
   mudfishGetStatus,
-  mudfishDownloadDir,
   mudfishInstall,
   mudfishInstallFile,
+  mudfishListInstallers,
   mudfishPanelLaunchSpec,
   mudfishSavePanelShortcut,
   mudfishUninstall,
   mudfishSetEnabled,
   mudfishSetPingTarget,
 } from "./api";
-import { FaCheck, FaCog, FaFileAlt, FaPercent, FaWaveSquare } from "react-icons/fa";
+import { FaCheck, FaCog, FaDownload, FaFileAlt, FaPercent, FaSearch, FaSignOutAlt, FaSyncAlt, FaTrashAlt, FaWaveSquare } from "react-icons/fa";
 import { bestConnection, fromHistory } from "./bestConn";
 import { launchPanelShortcut } from "./panelShortcut";
-import { baseName, pickMudfishInstaller } from "./installFile";
+import { baseName } from "./installFile";
 import { HistData, historyGet } from "./historyApi";
 import { HistoryExpandButton } from "./HistoryView";
 import { Box, Card, ChartLine, Collapsible, Help, LineChart, MiniCard, MiniRow, PanelButton, Ring, TipButton } from "./components";
@@ -235,9 +236,7 @@ export function ConnCard({ t, helpOn }: { t: Texts; helpOn: boolean }) {
       <div style={{ fontSize: 11, opacity: 0.7, textAlign: "center", marginBottom: 12 }}>{t.connHint}</div>
       <Help show={helpOn} text={t.hConn} />
       <PanelSectionRow>
-        <ButtonItem layout="below" label={t.connTitle} disabled={loading} onClick={load}>
-          {t.mfRefresh}
-        </ButtonItem>
+        <PanelButton icon={<FaSyncAlt size={14} />} label={t.mfRefresh} disabled={loading} onPress={load} />
       </PanelSectionRow>
     </>
   );
@@ -549,6 +548,26 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
   const [route, setRoute] = useState<RouteInfo | null>(null);
   const [tipOpen, setTipOpen] = useState(false);
   const [logs, setLogs] = useState<{ service: string; install: string } | null>(null);
+
+  // v0.18.1: procura os .sh do Mudfish já baixados (Downloads, início, Desktop...) e deixa escolher numa lista.
+  const [files, setFiles] = useState<InstallerFile[]>([]);
+  const [picked, setPicked] = useState("");
+  const scanInstallers = async () => {
+    try {
+      const r = await mudfishListInstallers();
+      const list = r?.ok && Array.isArray(r.files) ? r.files : [];
+      setFiles(list);
+      setPicked((cur) => (list.some((f) => f.path === cur) ? cur : list[0]?.path || ""));
+    } catch {
+      setFiles([]);
+      setPicked("");
+    }
+  };
+  const hasCore = !!status?.installed;
+  useEffect(() => {
+    if (hasCore) scanInstallers();
+  }, [hasCore]);
+
   const timer = useRef<number | undefined>(undefined);
   const filled = useRef(false);
 
@@ -619,31 +638,6 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
       .then((r) => setLogs({ service: r?.service ?? "", install: r?.install ?? "" }))
       .catch(() => setLogs({ service: "", install: "" }));
 
-  // v0.18.0: escolhe o .sh baixado do painel do Mudfish (seletor do Decky, na pasta Downloads) e pede confirmação.
-  const pickInstaller = async () => {
-    let start = "/home/deck";
-    try {
-      const d = await mudfishDownloadDir();
-      if (d?.dir) start = d.dir;
-    } catch {
-      /* usa a pasta padrão */
-    }
-    let path = "";
-    try {
-      path = await pickMudfishInstaller(start);
-    } catch (e) {
-      if (e instanceof TypeError || e instanceof ReferenceError) {
-        try {
-          toaster.toast({ title: t.mfUpdateTitle, body: t.mfErrFilePicker, duration: 6000 });
-        } catch {
-          /* sem aviso na tela */
-        }
-      }
-      return; // cancelar o seletor também cai aqui
-    }
-    if (path) askInstallFile(run, t, path);
-  };
-
   const askUninstall = () =>
     showModal(
       <ConfirmModal
@@ -671,15 +665,13 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
       {/* 2. Serviço: instalar ou ligar/desligar */}
       {step === "install" ? (
         <PanelSectionRow>
-          <ButtonItem
-            layout="below"
+          <PanelButton
+            icon={<FaDownload size={14} />}
             label={t.mfInstall}
             description={t.mfInstallDesc}
             disabled={busy || working}
-            onClick={() => run(() => mudfishInstall(), t.mfInstallOk)}
-          >
-            {t.mfInstall}
-          </ButtonItem>
+            onPress={() => run(() => mudfishInstall(), t.mfInstallOk)}
+          />
         </PanelSectionRow>
       ) : (
         <PanelSectionRow>
@@ -734,10 +726,32 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
             <div style={{ fontWeight: 700, marginBottom: 4 }}>{t.mfFileTitle}</div>
             <div style={{ fontSize: 12, lineHeight: 1.45, whiteSpace: "pre-line", opacity: 0.85 }}>{t.mfFileGuide}</div>
           </Box>
+          {files.length > 0 ? (
+            <>
+              <Box>
+                <PanelSectionRow>
+                  <DropdownItem
+                    label={t.mfFileFound}
+                    rgOptions={files.map((f) => ({ data: f.path, label: `${f.name} (${f.mb} MB)` }))}
+                    selectedOption={picked}
+                    onChange={(opt) => setPicked(opt.data as string)}
+                  />
+                </PanelSectionRow>
+              </Box>
+              <PanelSectionRow>
+                <PanelButton
+                  icon={<FaDownload size={14} />}
+                  label={t.mfFileBtn}
+                  disabled={busy || working || !picked}
+                  onPress={() => askInstallFile(run, t, picked)}
+                />
+              </PanelSectionRow>
+            </>
+          ) : (
+            <div style={SMALL}>{t.mfFileNone}</div>
+          )}
           <PanelSectionRow>
-            <ButtonItem layout="below" disabled={busy || working} onClick={pickInstaller}>
-              {t.mfFileBtn}
-            </ButtonItem>
+            <PanelButton icon={<FaSearch size={14} />} label={t.mfFileRescan} disabled={busy || working} onPress={scanInstallers} />
           </PanelSectionRow>
         </>
       )}
@@ -746,9 +760,14 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
       {installed && (
         <>
           <PanelSectionRow>
-            <ButtonItem layout="below" label={t.mfUninstall} description={t.mfUninstallDesc} disabled={busy || working} onClick={askUninstall}>
-              {t.mfUninstall}
-            </ButtonItem>
+            <PanelButton
+              icon={<FaTrashAlt size={14} />}
+              danger
+              label={t.mfUninstall}
+              description={t.mfUninstallDesc}
+              disabled={busy || working}
+              onPress={askUninstall}
+            />
           </PanelSectionRow>
           <Help show={helpOn} text={t.hMfUninstall} />
         </>
@@ -778,26 +797,22 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
           />
         </PanelSectionRow>
         <PanelSectionRow>
-          <ButtonItem
-            layout="below"
+          <PanelButton
+            icon={<FaDownload size={14} />}
             label={installed ? t.mfUpdate : t.mfInstall}
             description={t.mfInstallDesc}
             disabled={busy || working}
-            onClick={() => run(() => mudfishInstall(), t.mfInstallOk)}
-          >
-            {installed ? t.mfUpdate : t.mfInstall}
-          </ButtonItem>
+            onPress={() => run(() => mudfishInstall(), t.mfInstallOk)}
+          />
         </PanelSectionRow>
         <PanelSectionRow>
-          <ButtonItem
-            layout="below"
+          <PanelButton
+            icon={<FaSignOutAlt size={14} />}
             label={t.mfLoginReset}
             description={t.mfResetSessionDesc}
             disabled={busy}
-            onClick={() => run(() => mudfishResetSession(), t.mfLoginResetDone)}
-          >
-            {t.mfLoginReset}
-          </ButtonItem>
+            onPress={() => run(() => mudfishResetSession(), t.mfLoginResetDone)}
+          />
         </PanelSectionRow>
         <Collapsible
           title={t.mfLogsTitle}
@@ -805,9 +820,7 @@ export function MudfishTab({ t, helpOn, isCollapsed, toggleSection }: Props) {
           summary={logs ? undefined : t.sumCollapsed}
           collapsed={isCollapsed("mudfishLogs")} onToggle={(v) => toggleSection("mudfishLogs", v)}>
           <PanelSectionRow>
-            <ButtonItem layout="below" label={t.mfLogsTitle} onClick={loadLogs}>
-              {t.mfLogsLoad}
-            </ButtonItem>
+            <PanelButton icon={<FaFileAlt size={14} />} label={t.mfLogsLoad} onPress={loadLogs} />
           </PanelSectionRow>
           {logs && (
             <>

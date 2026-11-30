@@ -1,8 +1,8 @@
-import { ButtonItem, DropdownItem, PanelSectionRow, ToggleField } from "@decky/ui";
+import { DropdownItem, PanelSectionRow, ToggleField } from "@decky/ui";
 import { useEffect, useState } from "react";
 import { CurrentGame, GameProfile, PanelBrowser, mudfishListBrowsers, mudfishProbeApi, mudfishSetOption, mudfishSetPanelBrowser } from "./api";
-import { FaGamepad, FaHeartbeat } from "react-icons/fa";
-import { Box, Card, Collapsible, Help } from "./components";
+import { FaGamepad, FaHeartbeat, FaPlus, FaSearch, FaTrashAlt } from "react-icons/fa";
+import { Box, Card, Collapsible, Help, PanelButton } from "./components";
 import { LANGS, LANG_NAMES, Lang, Texts } from "./i18n";
 import { MfWarning, mudfishErrorFull, useMudfish } from "./MudfishTab";
 
@@ -119,9 +119,7 @@ export function ConfTab(p: Props) {
             <Card rows={[[t.gameCurrent, p.current.name || p.current.appid]]} />
             {!p.games[p.current.appid] && (
               <PanelSectionRow>
-                <ButtonItem layout="below" onClick={() => p.onGameModule(p.current.appid, "wifi", false)}>
-                  {t.gameAddCurrent}
-                </ButtonItem>
+                <PanelButton icon={<FaPlus size={14} />} label={t.gameAddCurrent} onPress={() => p.onGameModule(p.current.appid, "wifi", false)} />
               </PanelSectionRow>
             )}
           </>
@@ -139,9 +137,7 @@ export function ConfTab(p: Props) {
               />
             </PanelSectionRow>
             <PanelSectionRow>
-              <ButtonItem layout="below" onClick={() => p.onDropGame(appid)}>
-                {t.gameDelete}
-              </ButtonItem>
+              <PanelButton icon={<FaTrashAlt size={14} />} danger label={t.gameDelete} onPress={() => p.onDropGame(appid)} />
             </PanelSectionRow>
           </Box>
         ))}
@@ -153,15 +149,13 @@ export function ConfTab(p: Props) {
         collapsed={p.isCollapsed("confDiag")} onToggle={(v) => p.toggleSection("confDiag", v)}>
         <Card rows={diag} />
         <PanelSectionRow>
-          <ButtonItem
-            layout="below"
+          <PanelButton
+            icon={<FaSearch size={14} />}
             label={t.mfProbe}
             description={probeNote || t.mfProbeDesc}
             disabled={!status?.port_open}
-            onClick={probe}
-          >
-            {t.mfProbe}
-          </ButtonItem>
+            onPress={probe}
+          />
         </PanelSectionRow>
         <Help show={helpOn} text={t.hConfDiag} />
       </Collapsible>
