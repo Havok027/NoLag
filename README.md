@@ -42,7 +42,7 @@ O Mudfish cobra por tráfego. Por isso o NoLag **sempre começa com o Mudfish de
 - O plugin só **lê** a API local (status, sessão, telemetria) e usa as rotas oficiais de iniciar e parar. Ele detecta sozinho se você já entrou no painel.
 - **Versão dinâmica:** a versão instalada vem sempre da página oficial de versões (se ela não responder, a instalação nova usa o fallback 6.6.4). A aba Mudfish mostra a versão instalada e a última detectada.
 - **Desinstalar Mudfish:** botão na aba Mudfish, com confirmação. Encerra os processos do Mudfish, apaga `/opt/mudfish`, a pasta persistente, logs e restos, e zera o login e o "Manter ligado" guardados no plugin. Sua conta na nuvem do Mudfish não é afetada.
-- **Atualização do núcleo:** o NoLag não consulta versão. A instalação nova é sempre a base 5.11.0. Quando o painel do Mudfish avisar que há versão nova, baixe o instalador Linux (`.sh`) por ele e toque em **Instalar atualização (.sh)** na aba Mudfish: escolha o arquivo `mudfish-X.Y.Z-linux-x86_64.sh` (normalmente em Downloads) e confirme. O plugin dá permissão de execução e roda o instalador; o arquivo baixado não é apagado. Nada é instalado sem o seu toque.
+- **Atualização do núcleo:** o NoLag não consulta versão. A instalação nova é sempre a base 5.11.0. Quando o painel do Mudfish avisar que há versão nova, baixe o instalador Linux (`.sh`) por ele e abra a aba Mudfish: o plugin procura os arquivos `mudfish-X.Y.Z-linux-x86_64.sh` (normalmente em Downloads; use **Procurar de novo** depois de baixar). Escolha o arquivo na lista, toque em **Instalar atualização (.sh)** e confirme. O plugin dá permissão de execução e roda o instalador; o arquivo baixado não é apagado. Nada é instalado sem o seu toque.
 
 ## Wi-Fi (módulo independente)
 

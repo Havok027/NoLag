@@ -31,6 +31,7 @@ Ligar manualmente nunca ativa essa opção. O plugin só inicia o serviço; o ro
 (split-tunneling) é configurado no painel do Mudfish e nunca como VPN total do sistema.
 """
 import asyncio
+import glob
 import json
 import os
 import platform
@@ -246,6 +247,39 @@ def clean_browser(value):
 
 def _home():
     return getattr(decky, "DECKY_USER_HOME", None) or os.path.expanduser("~")
+
+
+def find_installers(home=None, limit=10):
+    """Instaladores `mudfish-X.Y.Z-linux-x86_64.sh` já baixados pelo usuário (sem recursão): Downloads, home, Desktop,
+    Documents e Downloads de apps Flatpak. Ignora arquivos pequenos (download incompleto). Mais nova primeiro."""
+    home = home or _home()
+    dirs = [os.path.join(home, "Downloads"), home, os.path.join(home, "Desktop"), os.path.join(home, "Documents")]
+    dirs += sorted(glob.glob(os.path.join(home, ".var", "app", "*", "Downloads")))
+    seen, found = set(), []
+    for d in dirs:
+        try:
+            entries = list(os.scandir(d))
+        except OSError:
+            continue
+        for e in entries:
+            m = FILE_INSTALLER_RX.match(e.name)
+            if not m:
+                continue
+            try:
+                if not e.is_file():
+                    continue
+                st = e.stat()
+                real = os.path.realpath(e.path)
+            except OSError:
+                continue
+            if st.st_size < MIN_INSTALLER or real in seen:
+                continue
+            seen.add(real)
+            found.append({"path": real, "name": e.name, "version": m.group(1), "mb": round(st.st_size / 1_000_000, 1), "_m": st.st_mtime})
+    found.sort(key=lambda f: (_ver_key(f["version"]), f["_m"]), reverse=True)
+    for f in found:
+        f.pop("_m", None)
+    return found[:limit]
 
 
 def detect_browsers(exports=None, bin_dirs=None, path_env=None, home=None):
@@ -1232,11 +1266,9 @@ class MudfishManager:
             return await self.start()
         return {"ok": True, "error": "", "detail": "", "version": version}
 
-    def download_dir(self):
-        """Pasta inicial do seletor de arquivos: Downloads do usuário (ou a home)."""
-        home = _home()
-        d = os.path.join(home, "Downloads")
-        return d if os.path.isdir(d) else home
+    def list_installers(self):
+        """Arquivos .sh do Mudfish encontrados nas pastas do usuário, para a aba Mudfish oferecer a escolha."""
+        return find_installers()
 
     async def install_local(self, path):
         """Instala o .sh que o usuário baixou (nome mudfish-X.Y.Z-linux-x86_64.sh, conferido aqui). Não baixa nada."""

@@ -468,13 +468,13 @@ class Plugin:
         """v0.18.0: instala o .sh que o usuário baixou (a versão nova vem do aviso do próprio Mudfish)."""
         return await self._mudfish_call("install_local", path)
 
-    async def mudfish_download_dir(self):
+    async def mudfish_list_installers(self):
         if self.mudfish is None:
-            return {"ok": False, "error": "mudfish_unavailable", "dir": ""}
+            return {"ok": False, "error": "mudfish_unavailable", "files": []}
         try:
-            return {"ok": True, "error": "", "dir": self.mudfish.download_dir()}
+            return {"ok": True, "error": "", "files": await asyncio.to_thread(self.mudfish.list_installers)}
         except Exception as e:
-            return {"ok": False, "error": "generic", "dir": "", "detail": str(e)[:120]}
+            return {"ok": False, "error": "generic", "files": [], "detail": str(e)[:120]}
 
     async def mudfish_uninstall(self):
         return await self._mudfish_call("uninstall")
