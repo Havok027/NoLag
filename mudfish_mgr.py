@@ -56,6 +56,8 @@ RELEASES_URL = "https://mudfish.net/releases/"  # lista todos os instaladores (f
 DOWNLOAD_URL = "https://mudfish.net/download"  # página oficial de download (reserva)
 LATEST_SOURCES = (RELEASES_URL, DOWNLOAD_URL)  # ordem de consulta da última versão
 PAGE_MAX = 8_000_000  # bytes lidos de cada página (a lista de releases é longa)
+BASE_VERSION = "5.11.0"  # v0.18.0: instalação nova sempre na base 5.x; versões novas entram pelo .sh baixado do painel do Mudfish
+FILE_INSTALLER_RX = re.compile(r"^mudfish-(\d+\.\d+\.\d+)-linux-x86_64\.sh$")
 FALLBACK_VERSION = "6.6.4"  # só para instalação nova quando mudfish.net/releases/ não responde
 INSTALLER = "mudfish-%s-linux-x86_64.sh"
 MOUNT_POINT = "/opt/mudfish"
@@ -1154,8 +1156,10 @@ class MudfishManager:
             res["updated"] = True
         return res
 
-    async def install(self, version=None):
-        wanted = version  # versão pedida (atualização); a variável `version` abaixo passa a guardar a instalada
+    async def install(self, version=None, local=None):
+        """Instala o núcleo. Sem argumentos: base 5.11.0 baixada do site. `local`: caminho de um .sh já baixado pelo usuário
+        (a versão vem de `version`); o arquivo é COPIADO para a pasta do plugin e o original nunca é apagado."""
+        wanted = version  # versão pedida; a variável `version` abaixo passa a guardar a instalada
         if self.lock.locked():
             return {"ok": False, "error": "busy", "detail": ""}
         async with self.lock:
@@ -1180,21 +1184,23 @@ class MudfishManager:
                 ok, why = await self._ensure_mount()
                 if not ok:
                     return self._fail("mount_failed", why)
-                latest = wanted or await asyncio.to_thread(self._fetch_latest)
                 tried, reasons, version, dest = [], [], "", ""
-                # Atualização com versão definida: nunca cai na versão fixa (evita rebaixar o Mudfish instalado).
-                for cand in ((latest,) if wanted else (latest, FALLBACK_VERSION)):
-                    if cand in tried:
-                        continue
-                    tried.append(cand)
+                if local:
+                    path = os.path.join(self.runtime_dir, INSTALLER % wanted)
+                    try:
+                        shutil.copyfile(local, path)
+                        os.chmod(path, 0o755)  # permissão de execução, como no guia (chmod +x)
+                    except OSError as e:
+                        self._rm(path)
+                        return self._fail("install_failed", "copiar o instalador %s: %s" % (local, _err(e)))
+                    version, dest = wanted, path
+                else:
+                    cand = wanted or BASE_VERSION
                     path = os.path.join(self.runtime_dir, INSTALLER % cand)
                     why = await self._fetch_installer(cand, path)
-                    if not why:
-                        version, dest = cand, path
-                        break
-                    reasons.append("v%s: %s" % (cand, why))
-                if not version:
-                    return self._fail("download_failed", " || ".join(reasons))
+                    if why:
+                        return self._fail("download_failed", "v%s: %s" % (cand, why))
+                    version, dest = cand, path
                 tmpdir = os.path.join(self.runtime_dir, "tmp")
                 os.makedirs(tmpdir, exist_ok=True)
                 # Guia oficial: `sh mudfish-X.Y.Z-linux-x86_64.sh` (aqui já como root, sem sudo).
@@ -1225,6 +1231,32 @@ class MudfishManager:
         if was_running:
             return await self.start()
         return {"ok": True, "error": "", "detail": "", "version": version}
+
+    def download_dir(self):
+        """Pasta inicial do seletor de arquivos: Downloads do usuário (ou a home)."""
+        home = _home()
+        d = os.path.join(home, "Downloads")
+        return d if os.path.isdir(d) else home
+
+    async def install_local(self, path):
+        """Instala o .sh que o usuário baixou (nome mudfish-X.Y.Z-linux-x86_64.sh, conferido aqui). Não baixa nada."""
+        if not isinstance(path, str) or not path.strip():
+            return {"ok": False, "error": "bad_file", "detail": "nenhum arquivo escolhido"}
+        real = os.path.realpath(path.strip())
+        m = FILE_INSTALLER_RX.match(os.path.basename(real))
+        if not m or not os.path.isfile(real):
+            return self._fail("bad_file", "esperado mudfish-X.Y.Z-linux-x86_64.sh, escolhido: %s" % os.path.basename(real)[:80])
+        bad = self._check_installer(real)
+        if bad:
+            return self._fail("bad_file", bad)
+        new_v = m.group(1)
+        cur, _exe = self.installed()
+        if cur and _VERSION.match(cur) and _ver_key(new_v) < _ver_key(cur):
+            return self._fail("older_version", "o arquivo é da versão %s, mais antiga que a instalada (%s)" % (new_v, cur))
+        res = await self.install(version=new_v, local=real)
+        if res.get("ok"):
+            res["updated"] = True
+        return res
 
     def _fail(self, code, detail=""):
         detail = str(detail or "")[:DETAIL_MAX * 2]
@@ -1620,14 +1652,6 @@ class MudfishManager:
         )
         self._publish()
 
-    async def _check_update_boot(self):
-        """Só consulta a versão nova (cache de 6 h) para a tela avisar. NUNCA baixa nem instala: quem decide é o usuário."""
-        try:
-            if self.installed()[0]:
-                await self.check_update()
-        except Exception as e:
-            decky.logger.error(f"NoLag Mudfish: consulta de versão falhou: {e}")
-
     async def _game_off(self):
         """Ao fechar o jogo, encerra o Mudfish sempre (ligado por perfil ou à mão) para zerar o tráfego."""
         self.owned = False
@@ -1648,7 +1672,6 @@ class MudfishManager:
                 ok, why = await self._ensure_mount()
                 if not ok:
                     decky.logger.error(f"NoLag Mudfish: montagem no boot falhou: {why}")
-            await self._check_update_boot()
             if self.load()["keep_on"]:
                 if not self._alive():
                     await self.start()
